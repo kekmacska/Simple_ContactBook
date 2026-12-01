@@ -1,5 +1,6 @@
 // External dependencies are tabulate (https://github.com/p-ranav/tabulate) and sqlite3pp (https://github.com/iwongu/sqlite3pp) and pcre2 (https://github.com/PCRE2Project/pcre2)
 #include "include/Database.hpp"
+#include "include/Formatting.hpp"
 #include "include/DatabasePath.hpp"
 #include "include/Input.hpp"
 #include <charconv>
@@ -26,15 +27,30 @@ int main(int argc, char* argv[]) {
 
     if(!database.initialize()) { print(stderr,"Database initialization has failed\n"); return 1; }
 
-    const string_view& arg=argv[1];
+    const string_view arg = argc > 1 ? argv[1] : "";
 
     // argument parsing
-    if(argc<2||arg=="help") {
-        print("Available commands:\n"
-            "\tlist\tLists all contacts\n"
-            "\tdbpath\tDisplays the full path of the database\n"
-            "\tdel\tDeletes all contacts that match the specified \"name\" or id\n"
-            "\tshow\tShows all contact that match a specified \"name\" or id\n"
+    if(arg=="help"||arg.empty()) {
+        print(
+            "{}{}Simple_ContactBook{} - Store and manage contacts using SQLite3\n\n"
+            "{}Available commands:{}\n"
+            "\t{}list{}\tLists all contacts\n"
+            "\t{}add{}\tAdds a new contact\n"
+            "\t{}show{}\tShows a contact by name or ID\n"
+            "\t{}del{}\tDeletes a contact by name or ID\n"
+            "\t{}dbpath{}\tDisplays the database path\n"
+            "\t{}help{}\tShows this help message\n",
+            Formatting::BOLD,
+            Formatting::CYAN,
+            Formatting::RESET,
+            Formatting::YELLOW,
+            Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET,
+            Formatting::GREEN, Formatting::RESET
         );
         return 0;
     }
@@ -51,7 +67,7 @@ int main(int argc, char* argv[]) {
             print(stderr,
                 "Usage:\n"
                 "\tdel --id <number>"
-                "\tdel --name <string>"
+                "\tdel --name <string>\n"
             );
             return 1;
         }
@@ -101,7 +117,7 @@ int main(int argc, char* argv[]) {
         if(argc<4){
             print(stderr,
                 "Usage:\n"
-                "\tshow --id <number>\n"
+                "\tshow --id <number>"
                 "\tshow --name <string>\n"
             );
             return 1;

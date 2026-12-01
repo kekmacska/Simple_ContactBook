@@ -1,6 +1,5 @@
 #include "Database.hpp"
 #include <array>
-#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <optional>
@@ -14,19 +13,36 @@
 
 using namespace std;
 
-// Private helper function, only accessible in this file.
 namespace
 {
     bool bindOptional(
         sqlite3pp::command& cmd,
-        const uint8_t index,
+        const int index,
         const optional<string>& value
     ) {
-        const uint16_t result = value
+        const int result = value
             ? cmd.bind(index, *value, sqlite3pp::nocopy)
             : cmd.bind(index);
 
         return result == SQLITE_OK;
+    }
+
+    void printTable(tabulate::Table& table) {
+        using namespace tabulate;
+
+        table.format()
+            .multi_byte_characters(true)
+            .border_color(Color::cyan);
+
+        table[0].format()
+            .font_color(Color::yellow)
+            .font_style({FontStyle::bold});
+
+        ostringstream ss;
+        ss << termcolor::colorize;
+        ss << table;
+
+        print("{}\n", ss.str());
     }
 }
 
@@ -110,6 +126,7 @@ bool Database::listContacts() {
     optional<sqlite3pp::query::rows> row;
     optional<sqlite3pp::query::rows::getstream> getter;
     Table::Row_t tableRow;
+    tableRow.reserve(values.size());
 
     for (auto i = query.begin(); i != query.end(); ++i)
     {
@@ -134,20 +151,7 @@ bool Database::listContacts() {
         table.add_row(tableRow);
     }
 
-    table.format()
-        .multi_byte_characters(true)
-        .border_color(Color::cyan);
-
-    table[0].format()
-        .font_color(Color::yellow)
-        .font_style({FontStyle::bold});
-
-    // Required for colored output in tabulate when using streams.
-    ostringstream ss;
-    ss << termcolor::colorize;
-    ss << table;
-
-    print("{}\n", ss.str());
+    printTable(table);
 
     return true;
 }
@@ -183,11 +187,12 @@ bool Database::showContactById(const int id) {
     optional<sqlite3pp::query::rows> row;
     optional<sqlite3pp::query::rows::getstream> getter;
     Table::Row_t tableRow;
+    tableRow.reserve(values.size());
 
     auto i=query.begin();
 
     if(i==query.end()) {
-        print("No contact found for query {}",id);
+        print("No contact found for query {}\n",id);
         return false;
     }
 
@@ -205,19 +210,7 @@ bool Database::showContactById(const int id) {
     }
     table.add_row(tableRow);
 
-    table.format()
-        .multi_byte_characters(true)
-        .border_color(Color::cyan);
-
-    table[0].format()
-        .font_color(Color::yellow)
-        .font_style({FontStyle::bold});
-
-    ostringstream ss;
-    ss << termcolor::colorize;
-    ss << table;
-
-    print("{}\n",ss.str());
+    printTable(table);
 
     return true;
 }
@@ -253,11 +246,12 @@ bool Database::showContactsByName(const string &name) {
     optional<sqlite3pp::query::rows> row;
     optional<sqlite3pp::query::rows::getstream> getter;
     Table::Row_t tableRow;
+    tableRow.reserve(values.size());
 
     auto i=query.begin();
 
     if(i==query.end()) {
-        print("No contact found for query {}",name);
+        print("No contact found for query {}\n",name);
         return false;
     }
 
@@ -275,19 +269,7 @@ bool Database::showContactsByName(const string &name) {
     }
     table.add_row(tableRow);
 
-    table.format()
-        .multi_byte_characters(true)
-        .border_color(Color::cyan);
-
-    table[0].format()
-        .font_color(Color::yellow)
-        .font_style({FontStyle::bold});
-
-    ostringstream ss;
-    ss << termcolor::colorize;
-    ss << table;
-
-    print("{}\n",ss.str());
+    printTable(table);
 
     return true;
 }
