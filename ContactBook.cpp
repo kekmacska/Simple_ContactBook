@@ -26,16 +26,18 @@ int main(int argc, char* argv[]) {
 
     if(!database.initialize()) { print(stderr,"Database initialization has failed\n"); return 1; }
 
+    const string_view& arg=argv[1];
+
     // argument parsing
-    if(argc<2) {
+    if(argc<2||arg=="help") {
         print("Available commands:\n"
             "\tlist\tLists all contacts\n"
             "\tdbpath\tDisplays the full path of the database\n"
-            "\tdel\tDeletes all contacts that match the specified name or id\n"
+            "\tdel\tDeletes all contacts that match the specified \"name\" or id\n"
+            "\tshow\tShows all contact that match a specified \"name\" or id\n"
         );
         return 0;
     }
-    const string_view arg=argv[1];
 
     if(arg=="list") {
         return database.listContacts()?0:1;
@@ -54,7 +56,7 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        const string_view option=argv[2];
+        const string_view& option=argv[2];
 
         if(option=="--id") {
             int id{};
@@ -95,8 +97,36 @@ int main(int argc, char* argv[]) {
             print("Contact {} deleted successfully\n",name);
             return 0;
         }
+    } else if(arg=="show") {
+        if(argc<4){
+            print(stderr,
+                "Usage:\n"
+                "\tshow --id <number>\n"
+                "\tshow --name <string>\n"
+            );
+            return 1;
+        }
+
+        const string_view& option=argv[2];
+
+        if(option=="--id") {
+            int id{};
+            const string_view& id_arg=argv[3];
+            const auto [ptr,ec]=from_chars(id_arg.data(),id_arg.data()+id_arg.size(),id);
+
+            if(ec!=errc{}||ptr!=id_arg.data()+id_arg.size()||id<=0) {
+                print(stderr,"Invalid contact ID: {}\n",id_arg);
+                return 1;
+            }
+
+            return database.showContactById(id)?0:1;
+        } else if(option=="--name") {
+            const string& name=argv[3];
+
+            return database.showContactsByName(name)?0:1;
+        }
     } else {
-        print(stderr,"unknown argument: {}\n",arg);
+        print(stderr,"unknown option: {}\n",arg);
         return 1;
     }
 
