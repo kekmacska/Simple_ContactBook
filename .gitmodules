@@ -1,0 +1,6 @@
+[submodule "vendor/sqlite3pp"]
+	path = vendor/sqlite3pp
+	url = https://github.com/iwongu/sqlite3pp
+[submodule "vendor/tabulate"]
+	path = vendor/tabulate
+	url = https://github.com/p-ranav/tabulate.git
