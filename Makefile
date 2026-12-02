@@ -30,7 +30,7 @@ OPT_FLAGS = -O3 -march=native -mtune=native
 ALIGN_FLAGS = -falign-functions=32 -falign-loops=32
 MATH_FLAGS = -fno-math-errno -fno-trapping-math
 SECURITY_FLAGS = -fno-semantic-interposition -fomit-frame-pointer -fno-plt
-STDLIB_FLAGS = -fstrict-aliasing -fno-rtti -fno-exceptions
+STDLIB_FLAGS = -fstrict-aliasing -fno-rtti
 LINKER_OPT = -fmerge-all-constants -ffunction-sections -fdata-sections -fvisibility=hidden -fstrict-vtable-pointers
 DEBUG_STRIP = -fno-asynchronous-unwind-tables
 
