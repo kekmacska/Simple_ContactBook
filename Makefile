@@ -51,7 +51,7 @@ GENERIC_STRIP = $(STRIP)
 
 GENERIC_OPT_FLAGS = -O3 -march=x86-64 -mtune=generic
 
-GENERIC_CXXFLAGS = $(filter-out $(OPT_FLAGS),$(CXXFLAGS)) \
+GENERIC_CXXFLAGS = $(filter-out $(OPT_FLAGS) -fno-plt -fno-semantic-interposition -fno-exceptions,$(CXXFLAGS)) \
                    $(GENERIC_OPT_FLAGS)
 
 GENERIC_LDFLAGS = $(LDFLAGS)
